@@ -1,0 +1,60 @@
+<div class="p-4 max-w-7xl mx-auto">
+  <div class="flex justify-between items-center mb-4">
+    <h2 class="text-2xl font-semibold">Items</h2>
+    <div class="flex gap-2">
+      <button class="bg-blue-600 text-white px-4 py-2 rounded" (click)="resetForm()">+ Create</button>
+      <button class="bg-gray-700 text-white px-4 py-2 rounded" (click)="exportPDF()">⬇ PDF</button>
+    </div>
+  </div>
+
+  <!-- Column toggles -->
+<div class="flex flex-wrap gap-2 mb-4 text-sm">
+  <label *ngFor="let col of getAllKeys()" class="flex items-center gap-1">
+    <input type="checkbox" [(ngModel)]="visibleColumns[col]" />
+    {{ col }}
+  </label>
+</div>
+
+  <!-- Filters -->
+  <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-2 mb-4">
+    <input class="input" type="text" placeholder="Search Product" [(ngModel)]="filters.itemDescription" />
+    <input class="input" type="text" placeholder="Search Supplier" [(ngModel)]="filters.supplier" />
+    <input class="input" type="number" placeholder="Min Stock" [(ngModel)]="filters.stockMin" />
+    <input class="input" type="number" placeholder="Max Stock" [(ngModel)]="filters.stockMax" />
+    <input class="input" type="number" placeholder="Min Cost" [(ngModel)]="filters.costMin" />
+    <input class="input" type="number" placeholder="Max Cost" [(ngModel)]="filters.costMax" />
+    <button class="bg-gray-300 px-2 py-1 rounded" (click)="resetFilters()">Reset</button>
+  </div>
+
+  <!-- Table -->
+  <table class="w-full border-collapse text-sm border border-gray-300">
+  <thead>
+    <tr>
+      <th *ngFor="let col of getAllKeys()" [hidden]="!visibleColumns[col]" class="border px-2 py-1 text-left">
+        {{ col }}
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let item of filteredInventory()">
+      <td *ngFor="let col of getAllKeys()" [hidden]="!visibleColumns[col]" class="border px-2 py-1">
+        <ng-container *ngIf="col === 'actions'">
+          <button class="text-red-600 hover:underline" (click)="softDelete(item._id)">Delete</button>
+        </ng-container>
+        <ng-container *ngIf="col !== 'actions'">
+          {{ item[col] }}
+        </ng-container>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+<div class="flex justify-between items-center mt-4 mb-2">
+  
+  <button (click)="exportToPDF()"
+          class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded shadow">
+    Export to PDF
+  </button>
+</div>
